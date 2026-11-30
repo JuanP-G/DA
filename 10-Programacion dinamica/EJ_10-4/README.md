@@ -59,6 +59,25 @@ tablero        mejor
 ```
 Desde el 5 la casilla mayor de encima es el 9, pero subiendo por ahí solo se llega a 26: hay que mirar la tabla, no ir a lo voraz.
 
+## Qué son `i` y `j`, casos base y reducción de espacio
+- **`i`**: la fila de la casilla (la fila 1 es la de arriba, donde termina el camino).
+- **`j`**: la columna de la casilla.
+- `mejor(2, 3) = 10` (el 2 de la casilla + 8 de la mejor de encima) y `mejor(4, 2) = 30` (el máximo de la última fila: la respuesta).
+
+**Casos base.** Fila 1: ya hemos llegado, `mejor(1, j) =` el propio número de la casilla.
+
+**Reducción de espacio: a un vector no, a dos sí.** Cada casilla mira **arriba a la izquierda y arriba a la derecha a la vez**: un sentido de recorrido protege a una de las dos pero pisa a la otra. Con dos vectores (la fila anterior y la actual), o un vector y una variable que guarde el valor que se va a pisar, sí se puede.
+
+**El truco del sentido** (cuando se reduce a un vector). Mira a qué casilla mira la tuya:
+
+| La casilla mira a… | Se recorre… | Por qué |
+|---|---|---|
+| la fila de arriba, a su **izquierda** | de **derecha a izquierda** | la de la izquierda aún tiene el valor viejo |
+| la fila de arriba, a su **derecha** | de **izquierda a derecha** | la de la derecha aún tiene el valor viejo |
+| su **misma fila**, a la izquierda | de **izquierda a derecha** | la de la izquierda ya tiene el valor nuevo |
+
+Si necesita dos de estas cosas a la vez que piden sentidos contrarios, un solo vector no basta (hace falta una variable más o dos vectores). Si hay que **reconstruir** la solución, no se puede borrar nada: tabla entera.
+
 ## Por qué así
 - **Rellenar desde arriba:** `mejor(i, j)` necesita la fila `i − 1`, así que se empieza por la fila 1. La respuesta queda en la última fila, que es la que pregunta el enunciado.
 - **Coste:** O(N²) en tiempo y en espacio. La suma máxima es ≤ 10⁷: cabe en `int`.

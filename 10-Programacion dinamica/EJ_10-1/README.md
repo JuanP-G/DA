@@ -84,6 +84,25 @@ tras (5,10):   formas[10] += formas[5] → 2
 ```
 La forma con menos cordeles no es la más barata: cada pregunta se responde por separado.
 
+## Qué son `i` y `j`, casos base y reducción de espacio
+- **`i`**: cuántos cordeles me dejan usar, siempre los **primeros** de la lista ($0 \le i \le N$).
+- **`j`**: la longitud que quiero formar, **exacta** ($0 \le j \le L$).
+- `formas(2, 10) = 1` (con {10, 5} solo el 10 suma 10) y `formas(3, 10) = 2` (el 10 solo, o los dos 5).
+
+**Casos base.** Columna 0: formar longitud 0 se hace de **1** forma (no coger ningún cordel), `cordeles = coste = 0`. Fila 0: sin cordeles no se forma ninguna longitud mayor que 0 → `0` formas (`∞` en cordeles y coste).
+
+**Reducción de espacio: sí, a un vector por función.** La fila $i$ solo mira la fila $i-1$. La casilla mira la **fila de arriba, a la izquierda** (`j − l`) → se recorre **de derecha a izquierda**, así cada cordel se usa una sola vez.
+
+**El truco del sentido** (cuando se reduce a un vector). Mira a qué casilla mira la tuya:
+
+| La casilla mira a… | Se recorre… | Por qué |
+|---|---|---|
+| la fila de arriba, a su **izquierda** | de **derecha a izquierda** | la de la izquierda aún tiene el valor viejo |
+| la fila de arriba, a su **derecha** | de **izquierda a derecha** | la de la derecha aún tiene el valor viejo |
+| su **misma fila**, a la izquierda | de **izquierda a derecha** | la de la izquierda ya tiene el valor nuevo |
+
+Si necesita dos de estas cosas a la vez que piden sentidos contrarios, un solo vector no basta (hace falta una variable más o dos vectores). Si hay que **reconstruir** la solución, no se puede borrar nada: tabla entera.
+
 ## Por qué así
 - **Una sola pasada para las tres preguntas:** las tres recurrencias tienen la misma forma y se rellenan a la vez.
 - **`long long` en `formas`:** el enunciado garantiza como mucho 10¹⁸ formas para cualquier longitud.

@@ -369,6 +369,67 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+_NOM = ["10", "5", "5"]
+assert FO[2][10] == 1 and FO[3][10] == 2
+S_DATOS = dict(
+    formula="formas(i, j)", modo="prefijo", items=_NOM,
+    i_txt=("cuántos cordeles me dejan usar", "siempre los primeros de la lista"),
+    j_txt=("la longitud que quiero formar", "exacta, de 0 a L"),
+    i_pie=lambda i: "cordeles: " + (", ".join(_NOM[:i]) or "ninguno"),
+    j_pie=lambda j: "(misma unidad que los cordeles)",
+    valor="formas(i, j) = de cuántas maneras se forma justo j con los i primeros cordeles",
+    ej=[dict(i=2, j=10, txt="formas(2, 10) = 1   →   con {10, 5} solo el 10 suma 10", col="text"),
+        dict(i=3, j=10, txt="formas(3, 10) = 2   →   el 10 solo, o los dos 5", col="green")])
+S_BASE = dict(
+    TB=TF, vals={(i, j): FO[i][j] for i in range(4) for j in range(L + 1)},
+    grupos=[dict(celdas=[(i, 0) for i in range(4)], txt="Columna 0: formar longitud 0 → 1 forma (no coger ningún cordel)", col="green"),
+            dict(celdas=[(0, j) for j in range(1, L + 1)], txt="Fila 0: sin cordeles no se forma ninguna longitud → 0 formas", col="blue")],
+    fin="Todo lo demás se calcula a partir de estas casillas")
+S_VEC = dict(
+    cab=list(range(L + 1)), filas=[FO[0], FO[1], FO[2], FO[3]], items=_NOM, etq_item="cordel que entra",
+    pasos=["vector inicial = fila 0 (casos base)", "entra el 10  →  es la fila 1", "entra el 5  →  es la fila 2", "entra el otro 5  →  es la fila 3"],
+    final="al final el vector es justo la última fila:  formas[10] = 2", memoria="memoria:  O(L)   en vez de   O(N · L)")
+S_REGLA = dict(aplica=["A"], conclusion="cordel: fila de arriba, a la izquierda  →  de DERECHA a IZQUIERDA",
+               conclusion2="así cada cordel se usa una sola vez")
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): X.base(f, S_BASE)
+def e_vec(f): X.espacio_vector(f, S_VEC)
+def e_regla(f): X.espacio_regla(f, S_REGLA)
+
+
+X.inserta(ESC, "El ejemplo", [
+    Escena("Todas las fórmulas de este problema dependen de dos datos, i y jota. "
+           "i es cuántos cordeles me dejan usar, siempre los primeros de la lista, así que con i igual a dos son el diez y el primer cinco. "
+           "Jota es la longitud que quiero formar, exacta, de cero hasta ele. "
+           "Entonces formas de i, jota cuenta de cuántas maneras se forma esa longitud con esos cordeles. "
+           "Por ejemplo, con el diez y un cinco, la longitud diez se forma de una sola manera, el diez solo. "
+           "Y con los tres cordeles hay dos maneras, el diez solo, o los dos cincos.",
+           e_datos, titulo="Qué son i y j", extra=1.5),
+    Escena("Ahora los casos base, que son las casillas que ya conocemos sin calcular nada. "
+           "Formar la longitud cero se hace de una sola manera, sin coger ningún cordel, así que toda la primera columna vale uno. "
+           "Y sin ningún cordel no se puede formar ninguna longitud mayor que cero, así que la fila de arriba vale cero. "
+           "Con estas casillas empieza todo, y el resto se calcula a partir de ellas.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "Repetir o no", [
+    Escena("Una vez entendido todo lo anterior, se puede ahorrar memoria. "
+           "Para calcular la fila i solo se mira la fila i menos uno, así que basta un vector, que empieza con los casos base. "
+           "Entra el cordel de diez y el vector pasa a ser la fila uno, entra un cinco y es la fila dos, entra el otro cinco y es la fila tres. "
+           "Al final el vector es justo la última fila, y la respuesta es su casilla diez. "
+           "Memoria, ele más uno casillas en vez de ene por ele.",
+           e_vec, titulo="Un solo vector", extra=1.5),
+    Escena("Queda decidir en qué sentido se recorre el vector, y el truco depende de a qué casilla mira cada casilla. "
+           "Si mira a una casilla de la fila de arriba que está a su izquierda, se recorre de derecha a izquierda, porque así la de la izquierda todavía conserva el valor viejo. "
+           "Si mira a la fila de arriba pero a la derecha, es al revés, de izquierda a derecha. "
+           "Y si mira a su misma fila, a la izquierda, que ya tiene el valor nuevo, se recorre de izquierda a derecha. "
+           "Con el cordel, la casilla mira la fila de arriba y a la izquierda, así que se recorre de derecha a izquierda. "
+           "Así cada cordel se usa una sola vez.",
+           e_regla, titulo="El sentido del recorrido", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None

@@ -110,6 +110,25 @@ j = 0 → fin                                              salida:  2: 4 4
 ```
 Con el 6 también se llega a 8 (6 + 1 + 1), pero con 3 dardos. Por eso tirar siempre al sector más alto no sirve: hace falta la tabla.
 
+## Qué son `i` y `j`, casos base y reducción de espacio
+- **`i`**: cuántos sectores me dejan usar, siempre los **primeros** de la lista.
+- **`j`**: la suma que quiero conseguir, **exacta** ($0 \le j \le V$).
+- `dardos(2, 8) = 2` (con {1, 4}: dos dardos al 4) y `dardos(1, 8) = 8` (solo con el 1).
+
+**Casos base.** Columna 0: sumar 0 → **0** dardos. Fila 0: sin sectores no se suma nada más → **∞**.
+
+**Reducción de espacio: para el número sí, para este ejercicio no.** El dardo mira a su **misma fila, a la izquierda** (`j − p`) → bastaría un vector recorrido **de izquierda a derecha** (el sector se puede repetir). Pero el problema pide **qué dardos** se tiran: se vuelve atrás por la tabla comparando cada casilla con la de arriba, y con un solo vector las filas de arriba ya no existen. Por eso se guarda la tabla entera.
+
+**El truco del sentido** (cuando se reduce a un vector). Mira a qué casilla mira la tuya:
+
+| La casilla mira a… | Se recorre… | Por qué |
+|---|---|---|
+| la fila de arriba, a su **izquierda** | de **derecha a izquierda** | la de la izquierda aún tiene el valor viejo |
+| la fila de arriba, a su **derecha** | de **izquierda a derecha** | la de la derecha aún tiene el valor viejo |
+| su **misma fila**, a la izquierda | de **izquierda a derecha** | la de la izquierda ya tiene el valor nuevo |
+
+Si necesita dos de estas cosas a la vez que piden sentidos contrarios, un solo vector no basta (hace falta una variable más o dos vectores). Si hay que **reconstruir** la solución, no se puede borrar nada: tabla entera.
+
 ## Por qué así
 - **Tabla entera para reconstruir:** con una sola fila se sabe el mínimo, pero no qué sectores lo dan.
 - **Las puntuaciones salen de mayor a menor**, como en el ejemplo del enunciado.

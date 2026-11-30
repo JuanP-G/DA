@@ -61,6 +61,15 @@ Marta→Roberto: Marta–Mario–Roberto = 2      Marta→Raquel = 2      el res
 el máximo es 2 → grado de separación 2
 ```
 
+## Qué son `i` y `j`, casos base y reducción de espacio
+- **`i`, `j`**: las dos personas (de dónde sale y adónde llega el camino).
+- **`k`**: cuántas personas se me permiten usar como intermedias (siempre las primeras).
+- `dist_0(Marta, Roberto) = ∞` y `dist_2(Marta, Roberto) = 2` (permitiendo a Mario).
+
+**Casos base.** Con $k = 0$: la distancia de uno mismo a uno mismo es **0**, si se conocen es **1** y si no **∞**.
+
+**Reducción de espacio: ya está hecha.** La definición tiene tres índices (`i`, `j`, `k`), pero basta **una** matriz: al pasar por `k`, la fila `k` y la columna `k` no cambian, así que se actualiza sobre sí misma. El bucle de `k` va siempre por fuera; el orden de `i` y `j` da igual.
+
 ## Por qué así
 - **Distancias entre todos los pares** de un grafo no valorado: se puede hacer con un BFS desde cada vértice (`O(P·(P+R))`) o con Floyd-Warshall. Aquí se usa Floyd por ser el algoritmo de programación dinámica del tema: el subproblema es «menor camino pasando solo por los `k` primeros».
 - **Con `P = 500`** son `1,25·10⁸` operaciones simples por caso, que cabe sobradamente en tiempo.

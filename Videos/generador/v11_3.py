@@ -307,6 +307,69 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+assert D[1][3] == 10 and D[3][5] == 115
+_NV = ["V1", "V2", "V3"]
+S_DATOS = dict(
+    formula="dinero(i, j)", modo="prefijo", items=_NV,
+    i_txt=("a cuántos vecinos atiendo", "siempre los primeros de la lista"),
+    j_txt=("cuántas cajas tengo", "como mucho, de 0 a C"),
+    i_pie=lambda i: "vecinos: " + (", ".join(_NV[:i]) or "ninguno"),
+    j_pie=lambda j: "(entre todos ellos)",
+    valor="dinero(i, j) = máximo dinero con los i primeros vecinos y como mucho j cajas",
+    ej=[dict(i=1, j=3, txt="dinero(1, 3) = 10   →   una caja al primer vecino", col="text"),
+        dict(i=3, j=5, txt="dinero(3, 5) = 115   →   los tres vecinos y cinco cajas: la respuesta", col="green")])
+S_BASE = dict(
+    TB=TB, vals={(i, j): D[i][j] for i in range(V + 1) for j in range(CJ + 1)},
+    grupos=[dict(celdas=[(0, j) for j in range(CJ + 1)], txt="Fila 0: sin vecinos no se gana nada → 0", col="blue"),
+            dict(celdas=[(i, 0) for i in range(1, V + 1)], txt="Columna 0: sin cajas no se gana nada → 0", col="green")],
+    fin="Todo lo demás se calcula a partir de estas casillas")
+S_REGLA = dict(aplica=["A"], conclusion="mira la fila de arriba, hacia su izquierda  →  de DERECHA a IZQUIERDA",
+               conclusion2="así todas las que mira conservan el valor de la fila anterior")
+S_NO = dict(
+    TB=TB, vals={(i, j): D[i][j] for i in range(V + 1) for j in range(CJ + 1)},
+    camino=[(i, j) for i, j, k in REC], cue_camino=2,
+    lineas=[(1, "El problema pide cuántas cajas lleva cada vecino", "gold"),
+            (2, "Se vuelve desde la esquina buscando la opción de cada fila", "text"),
+            (3, "Eso necesita las filas de arriba → se guarda la tabla entera", "red")])
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): X.base(f, S_BASE)
+def e_regla(f): X.espacio_regla(f, S_REGLA)
+def e_no(f): X.espacio_no(f, S_NO)
+
+
+X.inserta(ESC, "Una opción por vecino", [
+    Escena("Los dos datos son a cuántos vecinos atiendo, i, y cuántas cajas tengo, jota. "
+           "i es cuántos vecinos miro, siempre los primeros. "
+           "Jota es el número máximo de cajas que puedo repartir entre ellos. "
+           "Dinero de i, jota es lo máximo que se gana con esos vecinos y esas cajas. "
+           "Con el primer vecino y tres cajas, se gana diez, vendiéndole una. "
+           "Y con los tres vecinos y cinco cajas, ciento quince, que es la respuesta.",
+           e_datos, titulo="Qué son i y j", extra=1.5)])
+X.inserta(ESC, "Recurrencia", [
+    Escena("Los casos base. "
+           "Sin vecinos no se gana nada, así que la fila de arriba vale cero. "
+           "Y sin cajas tampoco, así que la primera columna vale cero. "
+           "Con eso empieza todo, el resto sale de estas casillas.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "Reconstruir el reparto", [
+    Escena("Para ahorrar memoria hay que decidir en qué sentido se recorre, y depende de a qué casilla mira cada casilla. "
+           "Si mira a la fila de arriba a su izquierda, de derecha a izquierda. "
+           "Si mira arriba a la derecha, de izquierda a derecha. "
+           "Y si mira a su misma fila, a la izquierda, también de izquierda a derecha. "
+           "Aquí cada casilla mira la fila de arriba, en su misma columna y en las de su izquierda, así que se recorre de derecha a izquierda. "
+           "Así todas las casillas que mira conservan el valor de la fila anterior.",
+           e_regla, titulo="El sentido del recorrido", extra=1.5),
+    Escena("Entonces, ¿el código usa un solo vector? "
+           "No, porque hay que decir cuántas cajas lleva cada vecino. "
+           "Para eso se vuelve desde la esquina buscando, en cada fila, la opción que explica la casilla. "
+           "Eso necesita las filas de arriba, así que se guarda la tabla entera.",
+           e_no, titulo="¿Se puede reducir?", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None

@@ -54,6 +54,25 @@ vecino 2 → 2 cajas (100)    total = 10 + 100 + 5 = 115, sobra 1 caja
 ```
 La salida `1 2 1` (o `1 3 1`) vale; con 2 o 3 cajas el vecino 2 paga lo mismo, así que cualquiera es óptima.
 
+## Qué son `i` y `j`, casos base y reducción de espacio
+- **`i`**: a cuántos vecinos atiendo, siempre los **primeros**.
+- **`j`**: cuántas cajas tengo (como mucho).
+- `dinero(1, 3) = 10` y `dinero(3, 5) = 115` (la respuesta).
+
+**Casos base.** Fila 0: sin vecinos no se gana nada → **0**. Columna 0: sin cajas no se gana nada → **0**.
+
+**Reducción de espacio: para el dinero sí, para este ejercicio no.** Cada casilla mira la fila de arriba, en su misma columna y hacia su **izquierda** → un vector recorrido **de derecha a izquierda**. Pero hay que decir cuántas cajas lleva cada vecino: se vuelve desde la esquina buscando, en cada fila, la opción que explica la casilla, y eso necesita las filas de arriba.
+
+**El truco del sentido** (cuando se reduce a un vector). Mira a qué casilla mira la tuya:
+
+| La casilla mira a… | Se recorre… | Por qué |
+|---|---|---|
+| la fila de arriba, a su **izquierda** | de **derecha a izquierda** | la de la izquierda aún tiene el valor viejo |
+| la fila de arriba, a su **derecha** | de **izquierda a derecha** | la de la derecha aún tiene el valor viejo |
+| su **misma fila**, a la izquierda | de **izquierda a derecha** | la de la izquierda ya tiene el valor nuevo |
+
+Si necesita dos de estas cosas a la vez que piden sentidos contrarios, un solo vector no basta (hace falta una variable más o dos vectores). Si hay que **reconstruir** la solución, no se puede borrar nada: tabla entera.
+
 ## Por qué así
 - **No es voraz:** repartir cajas al que más paga por caja no sirve, porque cada vecino tiene una tabla de precios distinta (hay quien solo paga por lotes de 2 y quien paga más por una sola).
 - **Mirar solo `k` hasta 4** hace la transición `O(1)` y el total `O(V·C)`.

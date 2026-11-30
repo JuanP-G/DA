@@ -293,7 +293,7 @@ VARIANTES = [
     Variante("dist y ulti compartidos entre pedidos",
              [("        vector<int> dist(N, INF);\n        vector<int> ulti(N, -1);          // vertice anterior en el camino minimo\n", ""),
               ("    int K; cin >> K;\n", "    int K; cin >> K;\n    vector<int> dist(N, INF);\n    vector<int> ulti(N, -1);\n")],
-             prueba=6, v="mle"),
+             prueba=6, v="rte"),
     Variante("elige el camino con menos tramos (anchura)",
              [("vector<int> ulti(N, -1);          // vertice anterior en el camino minimo\n",
                "vector<int> ulti(N, -1);\n        vector<int> saltos(N, INF); saltos[origen] = 0;\n"),

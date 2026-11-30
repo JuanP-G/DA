@@ -61,6 +61,25 @@ voraz por oro: (50,5) + (10,2) = 7  en 180 s
 ```
 Coger primero el más valioso que cabe no es lo mejor: hace falta la tabla.
 
+## Qué son `i` y `j`, casos base y reducción de espacio
+- **`i`**: cuántos cofres puedo mirar, siempre los **primeros** de la lista.
+- **`j`**: el aire que me queda, en segundos.
+- `oro(2, 150) = 5` (con los cofres de 25 m y 50 m: el de 50 m) y `oro(5, 195) = 8` (la respuesta).
+
+**Casos base.** Fila 0: sin cofres no hay oro → **0**. Columna 0: sin aire no se coge nada → **0**.
+
+**Reducción de espacio: para el oro sí, para este ejercicio no.** Coger el cofre mira la **fila de arriba, a la izquierda** → un vector recorrido **de derecha a izquierda** (cada cofre como mucho una vez). Pero el problema pide **qué cofres** se cogen: se sube desde la última casilla comparando con la de arriba, así que hace falta la tabla entera.
+
+**El truco del sentido** (cuando se reduce a un vector). Mira a qué casilla mira la tuya:
+
+| La casilla mira a… | Se recorre… | Por qué |
+|---|---|---|
+| la fila de arriba, a su **izquierda** | de **derecha a izquierda** | la de la izquierda aún tiene el valor viejo |
+| la fila de arriba, a su **derecha** | de **izquierda a derecha** | la de la derecha aún tiene el valor viejo |
+| su **misma fila**, a la izquierda | de **izquierda a derecha** | la de la izquierda ya tiene el valor nuevo |
+
+Si necesita dos de estas cosas a la vez que piden sentidos contrarios, un solo vector no basta (hace falta una variable más o dos vectores). Si hay que **reconstruir** la solución, no se puede borrar nada: tabla entera.
+
 ## Por qué así
 - **Tabla entera:** con una sola fila se sabe el oro máximo, pero no qué cofres lo dan.
 - **Coste:** O(N·T) en tiempo y en espacio (como mucho 10⁶ casillas).
