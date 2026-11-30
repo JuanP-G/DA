@@ -60,6 +60,25 @@ Se rellena fila a fila en una **matriz**: al llegar a `caminos[i][j]` ya están 
 .....        1 2 2 4 4      → 4
 ```
 
+## Qué son `i` y `j`, casos base y reducción de espacio
+- **`i`**: la fila (calle) del cruce, contando desde 0 por el norte.
+- **`j`**: la columna (avenida) del cruce, contando desde 0 por el oeste.
+- `caminos(2, 3) = 2` y `caminos(3, 4) = 4` (la estación: la respuesta).
+
+**Casos base.** La salida `(0, 0)` vale **1** (el camino que no se mueve). Fuera de la ciudad no hay caminos (**0**): por eso la primera calle solo mira a la izquierda y la primera avenida solo mira arriba.
+
+**Reducción de espacio: sí, a un vector de $M$ casillas.** Cada fila solo necesita la de arriba. La casilla suma lo de arriba (su propia casilla del vector, aún sin tocar) y lo de su **izquierda en la misma fila** (ya nuevo) → se recorre **de izquierda a derecha**: `caminos[j] += caminos[j - 1]` (y a 0 si hay obras).
+
+**El truco del sentido** (cuando se reduce a un vector). Mira a qué casilla mira la tuya:
+
+| La casilla mira a… | Se recorre… | Por qué |
+|---|---|---|
+| la fila de arriba, a su **izquierda** | de **derecha a izquierda** | la de la izquierda aún tiene el valor viejo |
+| la fila de arriba, a su **derecha** | de **izquierda a derecha** | la de la derecha aún tiene el valor viejo |
+| su **misma fila**, a la izquierda | de **izquierda a derecha** | la de la izquierda ya tiene el valor nuevo |
+
+Si necesita dos de estas cosas a la vez que piden sentidos contrarios, un solo vector no basta (hace falta una variable más o dos vectores). Si hay que **reconstruir** la solución, no se puede borrar nada: tabla entera.
+
 ## Por qué así
 - **Por qué solo sur y este:** un camino de `(N−1) + (M−1)` manzanas no puede permitirse ni un paso hacia el norte ni hacia el oeste.
 - **Coste:** O(N·M) en tiempo y en espacio.

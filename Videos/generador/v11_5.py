@@ -302,6 +302,55 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+assert F[0][3] == 12
+_V = {(i, j): F[i][j] for i in range(n) for j in range(i, n)}
+S_DATOS = dict(
+    formula="come(i, j)", modo="intervalo", items=[str(a) for a in A],
+    i_txt=("primer cubo que queda", "posición del cubo de la izquierda"),
+    j_txt=("último cubo que queda", "posición del cubo de la derecha"),
+    i_pie=lambda i: f"el de la izquierda es el {A[i]}", j_pie=lambda j: f"el de la derecha es el {A[j]}",
+    valor="come(i, j) = lo máximo que como yo con los cubos de i a j, cuando me toca",
+    ej=[dict(i=0, j=3, txt="come(0, 3) = 12   →   toda la hilera: la respuesta", col="green"),
+        dict(i=1, j=2, txt=f"come(1, 2) = {F[1][2]}   →   solo el 7 y el 1", col="text")])
+S_BASE = dict(
+    TB=TB, vals=_V, sombra=BAJO,
+    grupos=[dict(celdas=[(i, i) for i in range(n)], txt="Diagonal: un solo cubo, me lo como yo → come(i, i) = a_i", col="green")],
+    fin="Los trozos de 2 cubos, 3 cubos... se calculan a partir de aquí")
+S_NO = dict(
+    TB=TB, vals=_V, sombra=BAJO, tam=24,
+    lineas=[(1, "Cada casilla mira trozos más cortos: se rellena por diagonales", "text"),
+            (2, "En teoría bastarían las últimas diagonales, sin la tabla entera", "green"),
+            (3, "Aquí se deja la tabla entera: es más clara y n² cabe de sobra", "gold")])
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): X.base(f, S_BASE)
+def e_no(f): X.espacio_no(f, S_NO)
+
+
+X.inserta(ESC, "Mis dos opciones", [
+    Escena("Los datos son el trozo de hilera que queda, que va del cubo i al cubo jota. "
+           "i es el primer cubo que sigue en la hilera, contando desde cero. "
+           "Jota es el último. "
+           "Come de i, jota es lo máximo que como yo con esos cubos, cuando me toca a mí. "
+           "Con toda la hilera, de cero a tres, como doce. "
+           f"Y con solo el siete y el uno, de uno a dos, como {X.pal(F[1][2])}.",
+           e_datos, titulo="Qué son i y j", extra=1.5)])
+X.inserta(ESC, "Recurrencia", [
+    Escena("Los casos base. "
+           "Si queda un solo cubo, me lo como yo, así que toda la diagonal vale lo que el cubo. "
+           "Con la diagonal empieza todo, y los trozos de dos cubos, tres cubos y así hasta la hilera entera se calculan a partir de ella.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "¿Por qué no voraz?", [
+    Escena("¿Se puede reducir el espacio en este problema? "
+           "Cada casilla solo mira trozos más cortos, y se rellena por diagonales, de menos a más cubos. "
+           "Por eso, en teoría, bastaría con guardar las últimas diagonales, sin la tabla entera. "
+           "Aun así, aquí la tabla es de ene por ene y cabe de sobra, así que se deja la tabla entera, que es más clara.",
+           e_no, titulo="¿Se puede reducir?", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None

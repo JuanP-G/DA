@@ -368,6 +368,26 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+S_REGLA = dict(aplica=[], titulo="El sentido del recorrido",
+               conclusion="A: de DERECHA a IZQUIERDA   ·   B y C: de IZQUIERDA a DERECHA",
+               conclusion2="A y B/C a la vez → una variable más (o dos vectores)   ·   reconstruir → tabla entera")
+
+
+def e_regla(f): X.espacio_regla(f, S_REGLA)
+
+
+X.inserta(ESC, "Ahorrar memoria", [
+    Escena("Resumimos el truco del sentido, que sirve para cualquier ejercicio. "
+           "Si la casilla mira a la fila de arriba a su izquierda, se recorre de derecha a izquierda, para que esa casilla todavía tenga el valor viejo. "
+           "Si mira arriba a la derecha, al revés, de izquierda a derecha. "
+           "Si mira a su misma fila, a la izquierda, quiere el valor nuevo, y se recorre de izquierda a derecha. "
+           "Si necesita las dos cosas a la vez, un vector no basta, hace falta una variable más o dos vectores. "
+           "Y si hay que reconstruir la solución, no se puede borrar nada, y se guarda la tabla entera.",
+           e_regla, titulo="El sentido del recorrido", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None

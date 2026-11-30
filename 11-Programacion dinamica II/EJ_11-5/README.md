@@ -61,6 +61,15 @@ come(1, 4) = 17
 ```
 Lo voraz («coge el mayor extremo») daría 9: hay que **mirar lo que deja** para el rival.
 
+## Qué son `i` y `j`, casos base y reducción de espacio
+- **`i`**: el primer cubo que queda (el de la izquierda).
+- **`j`**: el último cubo que queda (el de la derecha).
+- `come(0, 3) = 12` (toda la hilera: la respuesta) y `come(1, 2) = 7` (solo el 7 y el 1).
+
+**Casos base.** La diagonal `come(i, i) = a_i`: con un solo cubo me lo como yo.
+
+**Reducción de espacio: en teoría sí, pero no se hace.** Cada casilla solo mira trozos más cortos y se rellena por diagonales, así que bastaría con guardar las últimas diagonales. Con $N \le 1000$ la tabla entera cabe de sobra y es más clara.
+
 ## Por qué así
 - **No es voraz para nosotros:** coger siempre el extremo mayor falla (ejemplo 2). Hay que comparar las dos jugadas con la tabla.
 - **Intervalos que quedan:** tras dos jugadas siempre quedan los cubos de un intervalo `i..j` contiguo, por eso basta una tabla de `N × N`.

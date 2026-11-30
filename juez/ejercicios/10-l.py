@@ -208,8 +208,9 @@ VARIANTES = [
                "    int s = precio;\n    for (int t = precio; t <= tope; ++t) if (piezas[t] < piezas[s] || piezas[s] == Infinito) s = t;\n")],
              prueba=6, v="wa"),
     Variante("no cuenta la pieza usada", [("piezas[s - v] + 1", "piezas[s - v]")], prueba=3, v="wa"),
-    Variante("tabla solo hasta el precio (sin pasarse)", [("int tope = precio + maximo;", "int tope = precio;")], prueba=9, v="wa"),
-    Variante("elimina las piezas repetidas", [("    for (int v : valor)\n", "    sort(valor.begin(), valor.end()); valor.erase(unique(valor.begin(), valor.end()), valor.end());\n    for (int v : valor)\n")], prueba=8, v="wa"),
+    Variante("tabla solo hasta el precio (sin pasarse)", [("int tope = precio + maximo;", "int tope = precio;")], prueba=4, v="rte"),
+    Variante("elimina las piezas repetidas", [("    for (int v : valor)\n", "    sort(valor.begin(), valor.end()); valor.erase(unique(valor.begin(), valor.end()), valor.end());\n    for (int v : valor)\n")], prueba=11, v="rte"),
+    Variante("vector sin el +1 (se sale en piezas[tope])", [("(tope + 1, Infinito)", "(tope, Infinito)")], prueba=7, v="rte"),
     Variante("prueba todos los subconjuntos (2^N)", [("#include <vector>", "#include <vector>\n#include <functional>"), ("void resuelveCaso() {", SUBCONJUNTOS)], prueba=[14], v="tle"),
 ]
 

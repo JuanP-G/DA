@@ -291,6 +291,53 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+assert M[1][2] == 10 and max(M[3]) == 30
+S_DATOS = dict(
+    formula="mejor(i, j)", modo="rejilla", filas=4, cols=4,
+    i_txt=("la fila de la casilla", "la fila 1 es la de arriba"),
+    j_txt=("la columna de la casilla", "de 1 a N"),
+    i_pie=lambda i: f"fila {i + 1}", j_pie=lambda j: f"columna {j + 1}",
+    valor="mejor(i, j) = mayor suma subiendo desde la casilla (i, j) hasta la primera fila",
+    ej=[dict(i=1, j=2, txt=f"mejor(2, 3) = {M[1][2]}   →   2 de la casilla + 8 de la mejor de encima", col="text"),
+        dict(i=3, j=1, txt=f"mejor(4, 2) = {M[3][1]}   →   el máximo de la última fila: la respuesta", col="green")])
+S_BASE = dict(
+    TB=TM, vals={(i, j): M[i][j] for i in range(N) for j in range(N)},
+    grupos=[dict(celdas=[(0, j) for j in range(N)], txt="Fila 1: ya hemos llegado, mejor = el propio número", col="green")],
+    fin="Las demás filas se calculan de arriba abajo")
+S_REGLA = dict(aplica=["A", "B"], conclusion="la casilla mira arriba-izquierda Y arriba-derecha a la vez",
+               conclusion2="ningún sentido vale con un solo vector: con dos vectores (anterior y actual) sí")
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): tablero(f); X.base(f, S_BASE)
+def e_regla(f): X.espacio_regla(f, S_REGLA)
+
+
+X.inserta(ESC, "La idea", [
+    Escena("Los dos datos son la casilla del tablero, la fila i y la columna jota. "
+           "i es la fila, y la fila uno es la de arriba, donde termina el camino. "
+           "Jota es la columna. "
+           "Mejor de i, jota es la mayor suma que se consigue empezando en esa casilla y subiendo hasta la primera fila. "
+           "Por ejemplo, desde la fila dos, columna tres, la mejor suma es diez, que es el dos de la casilla más ocho. "
+           "Y desde la fila cuatro, columna dos, treinta, que es la respuesta.",
+           e_datos, titulo="Qué son i y j", extra=1.5)])
+X.inserta(ESC, "Recurrencia", [
+    Escena("Los casos base. "
+           "En la primera fila ya hemos llegado, así que la mejor suma es el propio número de la casilla. "
+           "Todas las demás filas se calculan a partir de ella, de arriba hacia abajo.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "Empates", [
+    Escena("¿Se puede reducir el espacio a un solo vector? "
+           "Si la casilla mira a la fila de arriba a su izquierda, se recorre de derecha a izquierda. "
+           "Si mira arriba a la derecha, de izquierda a derecha. "
+           "Y si mira a su misma fila, a la izquierda, también de izquierda a derecha. "
+           "Aquí cada casilla mira arriba a la izquierda y arriba a la derecha a la vez. "
+           "Ningún sentido sirve con un solo vector, con dos vectores sí, el de la fila anterior y el de la actual, pero no baja a uno.",
+           e_regla, titulo="¿Se puede reducir?", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None
