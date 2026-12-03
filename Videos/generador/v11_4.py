@@ -317,6 +317,59 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+_INI = SNAP[0]
+_arista = {(a, b) for a, b in ARISTAS} | {(b, a) for a, b in ARISTAS}
+S_DATOS = dict(
+    formula="dist_k(i, j)", modo="floyd", items=NOM, i_nom="i, j", j_nom="k",
+    i_txt=("de quién a quién", "origen y destino del camino"),
+    j_txt=("intermedias permitidas", "solo las k primeras personas"),
+    j_pie=lambda k: "puedo pasar por: " + (", ".join(NOM[:k]) or "nadie"),
+    valor="dist_k(i, j) = distancia de i a j pasando solo por las k primeras personas",
+    ej=[dict(i=0, j=2, k=0, txt="dist_0(Marta, Roberto) = ∞   →   sin intermedias no hay camino", col="text"),
+        dict(i=0, j=2, k=2, txt="dist_2(Marta, Roberto) = 2   →   permitiendo a Mario", col="green")])
+S_BASE = dict(
+    TB=TB, vals={(i, j): _INI[i][j] for i in range(n) for j in range(n)}, texto_y=180, tam=22,
+    grupos=[dict(celdas=[(i, i) for i in range(n)], txt="Diagonal: de uno mismo a uno mismo → 0", col="green"),
+            dict(celdas=sorted(_arista), txt="Se conocen: 1 relación", col="blue"),
+            dict(celdas=[(i, j) for i in range(n) for j in range(n) if i != j and (i, j) not in _arista], txt="No se conocen (de momento): ∞", col="gold")],
+    fin="Esta es la matriz con k = 0")
+S_NO = dict(
+    TB=TB, vals={(i, j): FIN[i][j] for i in range(n) for j in range(n)}, texto_y=180, tam=22,
+    lineas=[(1, "La definición tiene 3 índices: i, j y k", "text"),
+            (2, "Pasar por k no cambia la fila k ni la columna k", "gold"),
+            (3, "Basta UNA matriz, que se actualiza en su sitio", "green")])
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): X.base(f, S_BASE)
+def e_no(f): X.espacio_no(f, S_NO)
+
+
+X.inserta(ESC, "Pasar por k", [
+    Escena("En Floyd los datos son tres, i, jota y ka. "
+           "i y jota son las dos personas, de dónde sale y adónde llega el camino. "
+           "Ka es cuántas personas se me permiten usar como intermedias, siempre las primeras. "
+           "La distancia de i a jota, usando solo esas intermedias, es la que va mejorando. "
+           "De Marta a Roberto, sin ninguna intermedia, no hay camino, infinito. "
+           "Y permitiendo a Mario como intermedio, la distancia es dos.",
+           e_datos, titulo="Qué son i, j y k", extra=1.5)])
+X.inserta(ESC, "Recurrencia", [
+    Escena("Los casos base. "
+           "La distancia de una persona a sí misma es cero. "
+           "Si se conocen, es uno. "
+           "Y si no, infinito, de momento. "
+           "Esa es la matriz sin ninguna intermedia, y el resto se calcula a partir de ella.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "Redes desconectadas", [
+    Escena("¿Y se reduce el espacio en Floyd? "
+           "La definición tiene tres índices, i, jota y ka, así que parecería que hace falta una matriz para cada ka. "
+           "Pero al pasar por ka, la fila ka y la columna ka no cambian, así que se puede actualizar sobre la misma matriz. "
+           "Por eso en el código hay una sola matriz, y solo hay que cuidar que ka vaya siempre fuera.",
+           e_no, titulo="¿Se puede reducir?", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None

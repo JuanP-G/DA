@@ -565,6 +565,71 @@ ESC = [
            "Todo en S por V.", e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+from pd_comun import Tabla as PT
+assert D[2][8] == 2 and D[1][8] == 8
+_NOM2 = [str(p) for p in P]
+PTD = PT(60, 170, 4, V + 1, cw=100, ch=64, lw=130, etiquetas=NOMBRES, tam=26)
+S_DATOS = dict(
+    formula="dardos(i, j)", modo="prefijo", items=_NOM2,
+    i_txt=("cuántos sectores me dejan usar", "siempre los primeros de la lista"),
+    j_txt=("la suma que quiero conseguir", "exacta, de 0 a V"),
+    i_pie=lambda i: "sectores: " + (", ".join(_NOM2[:i]) or "ninguno"),
+    j_pie=lambda j: "(puntos que hay que sumar)",
+    valor="dardos(i, j) = mínimo de dardos para sumar justo j usando los i primeros sectores",
+    ej=[dict(i=2, j=8, txt="dardos(2, 8) = 2   →   con {1, 4}: dos dardos al 4", col="green"),
+        dict(i=1, j=8, txt="dardos(1, 8) = 8   →   solo con el 1: ocho dardos", col="text")])
+S_BASE = dict(
+    TB=PTD, vals={(i, j): D[i][j] for i in range(4) for j in range(V + 1)},
+    grupos=[dict(celdas=[(i, 0) for i in range(4)], txt="Columna 0: sumar 0 → 0 dardos (no tirar ninguno)", col="green"),
+            dict(celdas=[(0, j) for j in range(1, V + 1)], txt="Fila 0: sin sectores no se suma nada → ∞", col="blue")],
+    fin="Todo lo demás se calcula a partir de estas casillas")
+S_REGLA = dict(aplica=["C"], conclusion="dardo: misma fila, a la izquierda (ya actualizada)  →  de IZQUIERDA a DERECHA",
+               conclusion2="así el mismo sector se puede repetir")
+_CAM = [(i, j) for _, i, j in REC]
+S_NO = dict(
+    TB=PTD, vals={(i, j): D[i][j] for i in range(4) for j in range(V + 1)}, camino=_CAM, cue_camino=2,
+    lineas=[(1, "Solo el número de dardos: un vector de izquierda a derecha", "green"),
+            (2, "Pero hay que decir QUÉ dardos: se vuelve atrás por las filas", "gold"),
+            (3, "Con un solo vector las filas de arriba ya no existen → tabla entera", "red")])
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): X.base(f, S_BASE)
+def e_regla(f): X.espacio_regla(f, S_REGLA)
+def e_no(f): X.espacio_no(f, S_NO)
+
+
+X.inserta(ESC, "Lo más grande no sirve", [
+    Escena("Todas las fórmulas de este problema dependen de dos datos, i y jota. "
+           "i es cuántos sectores me dejan usar, siempre los primeros de la lista, así que con i igual a dos son el uno y el cuatro. "
+           "Jota es la suma que quiero conseguir, exacta, de cero hasta ve. "
+           "Entonces dardos de i, jota es el mínimo de dardos que hacen falta para esa suma con esos sectores. "
+           "Por ejemplo, con el uno y el cuatro, la suma ocho se consigue con dos dardos, los dos al cuatro. "
+           "Y solo con el uno, hacen falta ocho dardos.",
+           e_datos, titulo="Qué son i y j", extra=1.5)])
+X.inserta(ESC, "La tabla", [
+    Escena("Los casos base son las casillas que ya conocemos sin calcular nada. "
+           "Sumar cero no necesita ningún dardo, así que toda la primera columna vale cero. "
+           "Y sin ningún sector no se puede sumar nada más, así que la fila de arriba es infinito. "
+           "Con estas casillas empieza todo, y el resto se calcula a partir de ellas.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "Reconstruir los dardos", [
+    Escena("Para ahorrar memoria hay que mirar en qué sentido mira cada casilla, y el truco es siempre el mismo. "
+           "Si mira a una casilla de la fila de arriba que está a su izquierda, se recorre de derecha a izquierda, porque así la de la izquierda todavía conserva el valor viejo. "
+           "Si mira a la fila de arriba pero a la derecha, es al revés, de izquierda a derecha. "
+           "Y si mira a su misma fila, a la izquierda, que ya tiene el valor nuevo, se recorre de izquierda a derecha. "
+           "En las dianas, el dardo mira a su misma fila, a p columnas a la izquierda, así que se recorre de izquierda a derecha. "
+           "Así el mismo sector se puede repetir todas las veces que haga falta.",
+           e_regla, titulo="El sentido del recorrido", extra=1.5),
+    Escena("Entonces, ¿se podría reducir el espacio en este ejercicio? "
+           "Para saber solo cuántos dardos, sí, bastaría un vector recorrido de izquierda a derecha. "
+           "Pero el problema pide también qué dardos se tiran, y para eso se vuelve atrás por la tabla, comparando cada casilla con la de arriba. "
+           "Si hubiéramos borrado las filas anteriores no podríamos comparar, así que aquí se guarda la tabla entera.",
+           e_no, titulo="¿Se puede reducir?", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = None

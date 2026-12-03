@@ -392,6 +392,70 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+from pd_comun import Tabla as PT
+assert T1[2][3] == 2 and T1[3][4] == 4
+PTC = PT(300, 170, 4, 5, cw=100, ch=64, lw=90, cabecera=[str(j) for j in range(5)], etiquetas=[str(i) for i in range(4)], tam=30)
+S_DATOS = dict(
+    formula="caminos(i, j)", modo="rejilla", filas=4, cols=5,
+    i_txt=("la fila (calle) del cruce", "contando desde 0 por el norte"),
+    j_txt=("la columna (avenida) del cruce", "contando desde 0 por el oeste"),
+    i_pie=lambda i: f"fila {i}", j_pie=lambda j: f"columna {j}",
+    valor="caminos(i, j) = caminos (solo al sur o al este) desde la salida hasta el cruce (i, j)",
+    ej=[dict(i=2, j=3, txt="caminos(2, 3) = 2   →   dos caminos llegan a ese cruce", col="text"),
+        dict(i=3, j=4, txt="caminos(3, 4) = 4   →   la estación: la respuesta", col="green")])
+S_BASE = dict(
+    TB=PTC, vals={(i, j): T1[i][j] for i in range(4) for j in range(5)}, texto_y=500,
+    grupos=[dict(celdas=[(0, 0)], txt="La salida: 1 camino (el que no se mueve)", col="green"),
+            dict(celdas=[(0, j) for j in range(1, 5)], txt="Primera calle: solo se llega desde la izquierda", col="blue"),
+            dict(celdas=[(i, 0) for i in range(1, 4)], txt="Primera avenida: solo se llega desde arriba", col="blue")],
+    fin="Fuera de la ciudad no hay caminos: valen 0")
+S_VEC = dict(
+    cab=list(range(5)), filas=[[1, 0, 0, 0, 0]] + [T1[i] for i in range(4)], items=["calle 0", "calle 1", "calle 2", "calle 3"],
+    etq_item="entra", pasos=["vector inicial: solo la salida vale 1", "calle 0", "calle 1 (la obra pone un 0)", "calle 2 (obras: 0)", "calle 3 = la última"],
+    final="al final el vector es la última fila: la estación es su última casilla = 4", memoria="memoria:  O(M)   en vez de   O(N · M)")
+S_REGLA = dict(aplica=["C"], conclusion="cruce: a su izquierda, ya calculado en esta fila  →  de IZQUIERDA a DERECHA",
+               conclusion2="lo de arriba es la propia casilla del vector, que aún no se ha tocado")
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): X.base(f, S_BASE)
+def e_vec(f): X.espacio_vector(f, S_VEC)
+def e_regla(f): X.espacio_regla(f, S_REGLA)
+
+
+X.inserta(ESC, "La idea", [
+    Escena("Aquí los dos datos son la posición del cruce, i y jota. "
+           "i es la fila, la calle, contando desde cero por el norte. "
+           "Jota es la columna, la avenida, contando desde cero por el oeste. "
+           "Caminos de i, jota es cuántos caminos llevan desde la salida hasta ese cruce, bajando o yendo al este. "
+           "Por ejemplo, al cruce de la fila dos, columna tres, llegan dos caminos. "
+           "Y a la estación, la esquina de abajo a la derecha, llegan cuatro, que es la respuesta.",
+           e_datos, titulo="Qué son i y j", extra=1.5)])
+X.inserta(ESC, "Recurrencia", [
+    Escena("Los casos base. "
+           "A la esquina de salida se llega de una sola manera, sin moverse. "
+           "A los cruces de la primera calle solo se llega desde la izquierda, porque arriba no hay nada. "
+           "Y a los de la primera avenida, solo desde arriba. "
+           "Fuera de la ciudad no hay caminos, vale cero, y por eso estas casillas solo miran un lado.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "Ejemplo 2", [
+    Escena("Para ahorrar memoria, la tabla se puede reducir a un solo vector. "
+           "Cada fila solo necesita la de arriba, así que basta un vector con una casilla por columna. "
+           "Se recorre fila a fila, y cada casilla del vector suma lo que ya tenía, que es lo de arriba, más lo de su izquierda. "
+           "Al final el vector es la última fila, y la respuesta es su última casilla. "
+           "Memoria, eme casillas en vez de ene por eme.",
+           e_vec, titulo="Un solo vector", extra=1.5),
+    Escena("¿Y en qué sentido se recorre ese vector? "
+           "Si la casilla mira a la fila de arriba a su izquierda, se recorre de derecha a izquierda, y si mira arriba a la derecha, al revés. "
+           "Si mira a su misma fila, a la izquierda, que ya tiene el valor nuevo, se recorre de izquierda a derecha. "
+           "Aquí cada cruce suma lo de arriba, que es su propia casilla del vector y todavía no se ha tocado, y lo de su izquierda, que ya es nuevo. "
+           "Por eso se recorre de izquierda a derecha. "
+           "Y en las obras, la casilla se pone a cero.",
+           e_regla, titulo="El sentido del recorrido", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None

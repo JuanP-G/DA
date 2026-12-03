@@ -404,6 +404,55 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+assert F[0][6] == 2
+_V = {(i, j): F[i][j] for i in range(n) for j in range(i, n)}
+S_DATOS = dict(
+    formula="faltan(i, j)", modo="intervalo", items=list(S),
+    i_txt=("dónde empieza el trozo", "posición de su primera letra, desde 0"),
+    j_txt=("dónde acaba el trozo", "posición de su última letra"),
+    i_pie=lambda i: f"empieza en «{S[i]}» (posición {i})", j_pie=lambda j: f"acaba en «{S[j]}» (posición {j})",
+    valor="faltan(i, j) = mínimo de letras que añadir para que el trozo de i a j sea palíndromo",
+    ej=[dict(i=0, j=6, txt=f"faltan(0, 6) = {F[0][6]}   →   la palabra entera, «reconor»", col="green"),
+        dict(i=1, j=5, txt=f"faltan(1, 5) = {F[1][5]}   →   el trozo «econo»", col="text")])
+S_BASE = dict(
+    TB=TB, vals=_V, sombra=BAJO,
+    grupos=[dict(celdas=[(i, i) for i in range(n)], txt="Diagonal: un trozo de una letra ya es palíndromo → 0", col="green")],
+    fin="De aquí salen los trozos de 2 letras, 3 letras... hasta la palabra entera")
+S_NO = dict(
+    TB=TB, vals=_V, sombra=BAJO, tam=24, resaltes=[dict(cue=1, celdas=[(1, 5), (1, 6), (0, 5)], col=(110, 190, 255))],
+    lineas=[(1, "Cada casilla mira 3 trozos más cortos: se rellena por diagonales", "text"),
+            (2, "Solo el número de letras: bastarían las últimas diagonales", "green"),
+            (3, "Pero el palíndromo se construye volviendo desde la esquina → tabla entera", "red")])
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): X.base(f, S_BASE)
+def e_no(f): X.espacio_no(f, S_NO)
+
+
+X.inserta(ESC, "Mirar los extremos", [
+    Escena("En este problema los datos son un trozo de la palabra, que empieza en i y acaba en jota. "
+           "i es la posición de la primera letra del trozo, contando desde cero. "
+           "Jota es la posición de la última. "
+           "Faltan de i, jota es el mínimo de letras que hay que añadir para que ese trozo sea un palíndromo. "
+           "Por ejemplo, el trozo entero, de cero a seis, necesita dos letras. "
+           f"Y el trozo de uno a cinco, e, c, o, n, o, necesita {X.pal(F[1][5])}.",
+           e_datos, titulo="Qué son i y j", extra=1.5)])
+X.inserta(ESC, "Recurrencia", [
+    Escena("Los casos base. "
+           "Un trozo de una sola letra ya es un palíndromo, así que no hay que añadir nada, y toda la diagonal vale cero. "
+           "Con la diagonal empieza todo, y los trozos de dos letras, tres letras y así hasta toda la palabra se calculan a partir de ella.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "Construir el palíndromo", [
+    Escena("¿Se puede reducir el espacio en este ejercicio? "
+           "Cada casilla mira tres trozos más cortos, el de abajo, el de la izquierda y el de la diagonal, y se rellena por diagonales, no por filas. "
+           "Para saber solo cuántas letras faltan, bastaría con guardar las últimas diagonales. "
+           "Pero para construir el palíndromo se vuelve desde la esquina, mirando casillas de todas las diagonales, así que se guarda la tabla entera.",
+           e_no, titulo="¿Se puede reducir?", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None

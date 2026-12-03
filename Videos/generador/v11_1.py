@@ -353,6 +353,81 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+_I150, _I195 = COLS.index(150), COLS.index(195)
+assert O[2][_I150] == 5 and O[5][_I195] == 8
+_NOM = [f"{p} m" for p, g in COF]
+S_DATOS = dict(
+    formula="oro(i, j)", modo="prefijo", items=_NOM,
+    i_txt=("cuántos cofres puedo mirar", "siempre los primeros de la lista"),
+    j_txt=("el aire que me queda", "en segundos, de 0 a T"),
+    i_pie=lambda i: "cofres: " + (", ".join(_NOM[:i]) or "ninguno"),
+    j_pie=lambda j: "(segundos de aire)",
+    valor="oro(i, j) = máximo oro con los i primeros cofres y j segundos de aire",
+    ej=[dict(i=2, j=150, txt="oro(2, 150) = 5   →   con 25 m y 50 m: el de 50 m", col="text"),
+        dict(i=5, j=195, txt="oro(5, 195) = 8   →   los cinco cofres: la respuesta", col="green")])
+S_BASE = dict(
+    TB=TB, vals={(i, k): O[i][k] for i in range(N + 1) for k in range(len(COLS))},
+    grupos=[dict(celdas=[(0, k) for k in range(len(COLS))], txt="Fila 0: sin cofres no hay oro → 0", col="blue"),
+            dict(celdas=[(i, 0) for i in range(1, N + 1)], txt="Columna 0: sin aire no se coge nada → 0", col="green")],
+    fin="Todo lo demás se calcula a partir de estas casillas")
+S_VEC = dict(
+    cab=COLS, filas=[O[i] for i in range(N + 1)], items=[f"{p} m · {g}" for p, g in COF], etq_item="cofre",
+    pasos=["vector inicial = fila 0 (todo ceros)"] + [f"entra el cofre de {p} m  →  es la fila {k + 1}" for k, (p, g) in enumerate(COF)],
+    final="al final la última casilla del vector es el oro máximo:  8", memoria="memoria:  O(T)   en vez de   O(N · T)")
+S_REGLA = dict(aplica=["A"], conclusion="coger el cofre: fila de arriba, a la izquierda  →  de DERECHA a IZQUIERDA",
+               conclusion2="así cada cofre se coge como mucho una vez")
+S_NO = dict(
+    TB=TB, vals={(i, k): O[i][k] for i in range(N + 1) for k in range(len(COLS))},
+    camino=[(i, k) for _, i, k in REC], cue_camino=2,
+    lineas=[(1, "El problema pide también QUÉ cofres se cogen", "gold"),
+            (2, "Se sube desde la última casilla comparando con la de arriba", "text"),
+            (3, "Con un solo vector las filas de arriba ya no existen → tabla entera", "red")])
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): X.base(f, S_BASE)
+def e_vec(f): X.espacio_vector(f, S_VEC)
+def e_regla(f): X.espacio_regla(f, S_REGLA)
+def e_no(f): X.espacio_no(f, S_NO)
+
+
+X.inserta(ESC, "Lo más valioso no sirve", [
+    Escena("Los datos de las fórmulas son i y jota. "
+           "i es cuántos cofres puedo mirar, siempre los primeros de la lista. "
+           "Jota es el aire que me queda, en segundos. "
+           "Oro de i, jota es el máximo oro que consigo con esos cofres y ese aire. "
+           "Con los dos primeros cofres y ciento cincuenta segundos, lo máximo es cinco monedas, el cofre de cincuenta metros. "
+           "Y con los cinco cofres y ciento noventa y cinco segundos, ocho, que es la respuesta.",
+           e_datos, titulo="Qué son i y j", extra=1.5)])
+X.inserta(ESC, "Recurrencia", [
+    Escena("Los casos base. "
+           "Sin ningún cofre no se consigue oro, así que la fila de arriba vale cero. "
+           "Y sin aire tampoco se coge nada, así que la primera columna vale cero. "
+           "Con eso empieza todo, el resto sale de estas casillas.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "Qué cofres", [
+    Escena("Si solo quisiéramos el oro máximo, se podría ahorrar memoria. "
+           "Para calcular una fila solo se mira la de arriba, así que bastaría un vector, que empieza todo a cero. "
+           "Entra cada cofre uno detrás de otro y el vector se reescribe, hasta quedar igual que la última fila. "
+           "Al final la última casilla del vector es el oro máximo. "
+           "Memoria, te más uno casillas, en vez de ene por te.",
+           e_vec, titulo="Un solo vector", extra=1.5),
+    Escena("Queda decidir en qué sentido se recorre ese vector. "
+           "Si la casilla mira a la fila de arriba a su izquierda, se recorre de derecha a izquierda, para que la de la izquierda todavía tenga el valor viejo. "
+           "Si mira arriba a la derecha, al revés. "
+           "Y si mira a su misma fila, a la izquierda, de izquierda a derecha. "
+           "Aquí, coger un cofre mira a la fila de arriba y a la izquierda, tantas columnas como cuesta, así que el vector se recorre de derecha a izquierda. "
+           "Si no, el mismo cofre se cogería varias veces.",
+           e_regla, titulo="El sentido del recorrido", extra=1.5),
+    Escena("Entonces, ¿por qué el código no usa un solo vector? "
+           "Porque el problema también pide qué cofres se cogen. "
+           "Para saberlo se sube desde la última casilla, comparando cada casilla con la de arriba. "
+           "Con un solo vector las filas de arriba ya no existirían, así que se guarda la tabla entera.",
+           e_no, titulo="¿Se puede reducir?", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None

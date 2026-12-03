@@ -67,6 +67,15 @@ a = a: izq = "da", der = "da",  queda "m" en el centro
 izq + "m" + reverse(der) = "damad"                       → 1 damad
 ```
 
+## Qué son `i` y `j`, casos base y reducción de espacio
+- **`i`**: dónde empieza el trozo de la palabra (posición de su primera letra, desde 0).
+- **`j`**: dónde acaba (posición de su última letra).
+- `faltan(0, 6) = 2` (la palabra entera, `reconor`).
+
+**Casos base.** La diagonal `faltan(i, i) = 0`: un trozo de una letra ya es palíndromo. De ahí salen los trozos de 2 letras, 3 letras… hasta la palabra entera.
+
+**Reducción de espacio: no en este ejercicio.** Cada casilla mira tres trozos más cortos (abajo, izquierda y diagonal) y se rellena **por diagonales**, no por filas, así que el truco de la dirección no se aplica. Para solo el número bastaría con guardar las últimas diagonales, pero el palíndromo se construye volviendo desde la esquina, mirando casillas de todas las diagonales: se guarda la tabla entera.
+
 ## Por qué así
 - **Equivale a la subsecuencia palindrómica más larga:** `faltan(0, n−1) = n − LPS`. Las letras que ya forman palíndromo se quedan, y a cada una de las demás se le añade su pareja.
 - **Coste:** O(n²) en tiempo y en espacio (10⁶ casillas para n = 1.000).

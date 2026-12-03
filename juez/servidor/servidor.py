@@ -430,8 +430,8 @@ def limpia(t, n=1500):
 
 def compilar(carp):
     """Compila /w/main.cpp. Devuelve None si va bien o el veredicto «ce»."""
-    argv = (["g++", "-std=c++17", "-O2", "-pipe", "-DDOMJUDGE", "-I/w", "-o", "/w/prog", "/w/main.cpp"] if not SIN_CAJA else
-            ["g++", "-std=c++17", "-O2", "-pipe", "-DDOMJUDGE", "-I" + str(carp), "-o", str(carp / BIN), str(carp / "main.cpp")])
+    argv = (["g++", "-std=c++17", "-O2", "-pipe", "-DDOMJUDGE", "-D_GLIBCXX_ASSERTIONS", "-I/w", "-o", "/w/prog", "/w/main.cpp"] if not SIN_CAJA else
+            ["g++", "-std=c++17", "-O2", "-pipe", "-DDOMJUDGE", "-D_GLIBCXX_ASSERTIONS", "-I" + str(carp), "-o", str(carp / BIN), str(carp / "main.cpp")])
     comp = comando_caja(carp, argv, MEM_COMPILAR, True, 20, 48)
     est, rc, out, err, _, _, _ = correr(comp, subprocess.DEVNULL, T_COMPILAR, 1 << 20)
     if est == "tiempo" or senal(rc) == 24:

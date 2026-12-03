@@ -330,6 +330,69 @@ ESC = [
            e_cierre, titulo="Resumen", extra=1.5),
 ]
 
+# ==== AMPLIACIÓN (i y j, casos base, reducción de espacio) ====
+import pd_extra as X
+assert L[3][2] == 1 and L[n][m] == 3
+S_DATOS = dict(
+    formula="larga(i, j)", modo="dosprefijos", items=[CORTO[s] for s in MAN], items2=[CORTO[s] for s in TAR],
+    i_nom="i", j_nom="j",
+    i_txt=("canciones de mañana", "las i primeras de su lista"),
+    j_txt=("canciones de tarde", "las j primeras de su lista"),
+    i_pie=lambda i: f"mañana: las {i} primeras", j_pie=lambda j: f"tarde: las {j} primeras",
+    valor="larga(i, j) = longitud de la lista común más larga con esos dos trozos",
+    ej=[dict(i=3, j=2, txt="larga(3, 2) = 1   →   solo coincide Macarena", col="text"),
+        dict(i=6, j=6, txt="larga(6, 6) = 3   →   las listas enteras: la respuesta", col="green")])
+S_BASE = dict(
+    TB=TB, vals={(i, j): L[i][j] for i in range(n + 1) for j in range(m + 1)},
+    grupos=[dict(celdas=[(0, j) for j in range(m + 1)], txt="Fila 0: sin canciones de mañana → 0", col="blue"),
+            dict(celdas=[(i, 0) for i in range(1, n + 1)], txt="Columna 0: sin canciones de tarde → 0", col="green")])
+S_REGLA = dict(aplica=["A", "C"], conclusion="mira la diagonal Y la izquierda de su fila: sentidos contrarios",
+               conclusion2="un solo vector no basta: hace falta una variable más que guarde la diagonal")
+from pd_comun import Tabla as PT
+TBS = PT(30, 100, n + 1, m + 1, cw=72, ch=48, lw=110, cabecera=TB.cabecera, etiquetas=TB.etiquetas, tam=24)
+S_NO = dict(
+    TB=TBS, texto_y=490, vals={(i, j): L[i][j] for i in range(n + 1) for j in range(m + 1)},
+    camino=[(i, j) for _, i, j in REC], cue_camino=2,
+    lineas=[(1, "Solo la longitud: dos filas, o un vector y una variable", "green"),
+            (2, "Pero hay que escribir cuáles son: se vuelve desde la esquina", "gold"),
+            (3, "Con filas borradas no se puede volver → tabla entera", "red")])
+
+
+def e_datos(f): X.datos(f, S_DATOS)
+def e_base(f): X.base(f, S_BASE)
+def e_regla(f): X.espacio_regla(f, S_REGLA)
+def e_no(f): X.espacio_no(f, S_NO)
+
+
+X.inserta(ESC, "Últimas canciones", [
+    Escena("Aquí los datos son dos, i y jota, porque hay dos listas. "
+           "i es cuántas canciones de la lista de mañana miro, siempre las primeras. "
+           "Jota es cuántas canciones de la lista de tarde. "
+           "Larga de i, jota es la longitud de la lista común más larga con esos dos trozos. "
+           "Con tres canciones de mañana y dos de tarde, solo coincide Macarena, así que uno. "
+           "Y con las seis y las seis, tres, que es la respuesta.",
+           e_datos, titulo="Qué son i y j", extra=1.5)])
+X.inserta(ESC, "Recurrencia", [
+    Escena("Los casos base. "
+           "Sin canciones de mañana no puede haber ninguna en común, así que la fila de arriba vale cero. "
+           "Y sin canciones de tarde tampoco, así que la primera columna vale cero. "
+           "Con eso empieza todo, el resto sale de estas casillas.",
+           e_base, titulo="Casos base", extra=1.5)])
+X.inserta(ESC, "Reconstruir la lista", [
+    Escena("¿Se puede reducir el espacio a un vector? "
+           "Mirar arriba a la izquierda pide recorrer de derecha a izquierda. "
+           "Mirar arriba a la derecha pide de izquierda a derecha. "
+           "Mirar a la izquierda en la misma fila también pide de izquierda a derecha. "
+           "Aquí la casilla mira la diagonal, arriba a la izquierda, y la de su izquierda, a la vez. "
+           "Son sentidos contrarios, así que un solo vector no basta y haría falta una variable más que guarde la diagonal.",
+           e_regla, titulo="El sentido del recorrido", extra=1.5),
+    Escena("Entonces, ¿por qué el código guarda la tabla entera? "
+           "Para saber solo cuántas canciones coinciden bastarían dos filas, o un vector y una variable. "
+           "Pero hay que escribir cuáles son, y para eso se vuelve desde la esquina comparando casillas. "
+           "Si se hubieran borrado las filas, no se podría volver, así que se guarda la tabla entera.",
+           e_no, titulo="¿Se puede reducir?", extra=1.5)])
+
+
 if __name__ == "__main__":
     if "--preview" in sys.argv:
         solo = {int(x) for x in sys.argv[sys.argv.index("--solo") + 1].split(",")} if "--solo" in sys.argv else None

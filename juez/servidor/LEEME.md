@@ -40,7 +40,9 @@ Las capas, de fuera a dentro; cada una funciona aunque fallen las demás:
 ## Entrada, salida y cabeceras
 - La entrada llega por la entrada estándar (`cin`) y además se crean los ficheros `casos.txt`, `datos.txt`,
   `entrada.txt`, `input.txt` e `in.txt` con los mismos datos, así que vale leer con `cin` o abriendo el
-  fichero. Se compila con `-DDOMJUDGE`, como en el juez de la asignatura.
+  fichero. Se compila con `-DDOMJUDGE`, como en el juez de la asignatura, y con `-D_GLIBCXX_ASSERTIONS`: salirse de un
+  `vector` (por ejemplo `v[n]` en un vector de `n` elementos) aborta el programa y da error de ejecución, para que
+  esos fallos se vean aquí y no solo en el juez de la asignatura.
 - La salida se compara línea a línea pero sin tonterías: no cuentan los espacios de más ni los de los
   extremos, los tabuladores, las líneas vacías (en cualquier sitio), el `\r` de Windows ni que falte el
   último salto de línea. Lo que cuenta es el texto de cada línea con contenido.
