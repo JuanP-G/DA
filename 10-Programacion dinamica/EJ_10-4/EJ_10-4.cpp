@@ -25,7 +25,7 @@ using namespace std;
  PLANTEAMIENTO (programacion dinamica)
      mejor(i, j) = suma maxima de un recorrido que empieza en (i, j) y sube hasta la fila 1
  
-     mejor(1, j) = t(1, j)
+     mejor(1, j) = t(1, j)    si 1<=j<=N
      mejor(i, j) = t(i, j) + max( mejor(i - 1, j - 1), mejor(i - 1, j), mejor(i - 1, j + 1) )
                    (solo las columnas que existen)
  
@@ -49,11 +49,12 @@ void resuelveCaso() {
     cin >> N;
     Matriz<int> mejor(N, N);
     for (int j = 0; j < N; ++j) cin >> mejor[0][j];           // fila 1
+
     for (int i = 1; i < N; ++i) {
         for (int j = 0; j < N; ++j) {
-            int t;
-            cin >> t;
+            int t; cin >> t;
             int mejorArriba = mejor[i - 1][j];
+
             if (j > 0) mejorArriba = max(mejorArriba, mejor[i - 1][j - 1]);
             if (j + 1 < N) mejorArriba = max(mejorArriba, mejor[i - 1][j + 1]);
             mejor[i][j] = t + mejorArriba;
@@ -63,6 +64,7 @@ void resuelveCaso() {
     int col = 0;
     for (int j = 1; j < N; ++j)
         if (mejor[N - 1][j] > mejor[N - 1][col]) col = j;
+
     cout << mejor[N - 1][col] << ' ' << col + 1 << '\n';
 }
 
